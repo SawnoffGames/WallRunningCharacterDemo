@@ -195,9 +195,11 @@ void UWallRunningCMC::PhysWallRun(float deltaTime, int32 Iterations)
 	FHitResult FloorHit;
 	FHitResult WallHit;
 	
+	// Check if still on wall and not near ground
 	GetWorld()->LineTraceSingleByProfile(WallHit, Start, End, "BlockAll", Params);
-	GetWorld()->LineTraceSingleByProfile(FloorHit, Start, Start + FVector::DownVector * (OwnerCapsuleHalfHeight() + MinWallRunHeight * 5.f), "BlockAll", Params);
-	
+	GetWorld()->LineTraceSingleByProfile(FloorHit, Start, Start + FVector::DownVector * (OwnerCapsuleHalfHeight() + MinWallRunHeight * .5f), "BlockAll", Params);
+
+	// End wall run if too close to ground, wall lost, or below minimum speed
 	if (FloorHit.IsValidBlockingHit() || !WallHit.IsValidBlockingHit() || Velocity.SizeSquared2D() < pow(MinWallRunSpeed, 2))
 	{
 		SetMovementMode(MOVE_Falling);
@@ -221,6 +223,11 @@ bool UWallRunningCMC::TryWallRun()
 		return false;
 	}
 
+	if (!WallRunningCharacter)
+	{
+		return false;	
+	}
+
 	FVector Start = UpdatedComponent->GetComponentLocation();
 	FVector LeftEnd = Start - UpdatedComponent->GetRightVector() * OwnerCapsuleRadius() * 2;
 	FVector RightEnd = Start + UpdatedComponent->GetRightVector() * OwnerCapsuleRadius() * 2;
@@ -228,14 +235,14 @@ bool UWallRunningCMC::TryWallRun()
 	FHitResult FloorHit;
 	FHitResult WallHit;
 
-	if (GetWorld()->LineTraceSingleByProfile(FloorHit, Start, Start + FVector::DownVector * (OwnerCapsuleHalfHeight() + MinWallRunHeight * 5.f), "BlockAll", Params))
+	if (GetWorld()->LineTraceSingleByProfile(FloorHit, Start, Start + FVector::DownVector * (OwnerCapsuleHalfHeight() + MinWallRunHeight), "BlockAll", Params))
 	{
 		return false;
 	}
 
 	GetWorld()->LineTraceSingleByProfile(WallHit, Start, LeftEnd, "BlockAll", Params);
 
-	if (WallHit.IsValidBlockingHit() && (Velocity | WallHit.Normal) < 0.f)
+	if (WallHit.IsValidBlockingHit() && (Velocity | WallHit.Normal) < 0)
 	{
 		bWallRunIsRight = false;
 	}
@@ -243,7 +250,7 @@ bool UWallRunningCMC::TryWallRun()
 	{
 		GetWorld()->LineTraceSingleByProfile(WallHit, Start, RightEnd, "BlockAll", Params);
 
-		if (WallHit.IsValidBlockingHit() && (Velocity | WallHit.Normal) > 0.f)
+		if (WallHit.IsValidBlockingHit() && (Velocity | WallHit.Normal) > 0)
 		{
 			bWallRunIsRight = true;
 		}

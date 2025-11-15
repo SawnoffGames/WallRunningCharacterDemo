@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Logging/LogMacros.h"
 #include "WallRunningCharacter.generated.h"
 
 class USpringArmComponent;
@@ -39,7 +40,6 @@ class WALLRUNNINGDEMO_API AWallRunningCharacter : public ACharacter
 	UInputAction* LookAction;
 	
 public:
-	// Sets default values for this character's properties
 	AWallRunningCharacter(const FObjectInitializer& ObjectInitializer);
 
 	UFUNCTION(BlueprintCallable)
@@ -52,16 +52,13 @@ protected:
 
 	void Look(const FInputActionValue& Value);
 	
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
+	virtual void NotifyControllerChanged() override;
+	
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
-	FCollisionQueryParams GetIgnoredCharacterParams() const;
+public:
+	/** Returns CameraBoom subobject **/
+	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
+	/** Returns FollowCamera subobject **/
+	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 };
