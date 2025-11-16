@@ -15,9 +15,9 @@ void UWallRunningCMC::BeginPlay()
 
 float UWallRunningCMC::GetMaxSpeed() const
 {
-	if (MovementMode == EMovementMode::MOVE_Custom)
+	if (MovementMode == MOVE_Custom)
 	{
-		if (CustomMovementMode == ECustomMovementMode::MOVE_WallRunning)
+		if (CustomMovementMode == MOVE_WallRunning)
 		{
 			return MaxWallRunSpeed;
 		}
@@ -114,7 +114,7 @@ void UWallRunningCMC::ProcessLanded(const FHitResult& Hit, float remainingTime, 
 
 bool UWallRunningCMC::IsCustomMovementMode(uint8 TestCustomMovementMode) const
 {
-	return MovementMode == EMovementMode::MOVE_Custom && CustomMovementMode == TestCustomMovementMode;
+	return MovementMode == MOVE_Custom && CustomMovementMode == TestCustomMovementMode;
 }
 
 /* This function is called to execute the custom movement mode logic. */
@@ -153,10 +153,11 @@ void UWallRunningCMC::PhysWallRun(float deltaTime, int32 Iterations)
 		return;
 	}
 
-	if (!WallRunningCharacter || (!CharacterOwner->Controller 
-									&& !bRunPhysicsWithNoController
-									&& !HasAnimRootMotion()
-									&& !CurrentRootMotion.HasOverrideVelocity()))
+	if (!WallRunningCharacter || 
+		(!CharacterOwner->Controller 
+		&& !bRunPhysicsWithNoController
+		&& !HasAnimRootMotion()
+		&& !CurrentRootMotion.HasOverrideVelocity()))
 	{
 		Acceleration = FVector::ZeroVector;
 		Velocity = FVector::ZeroVector;
@@ -193,7 +194,7 @@ void UWallRunningCMC::PhysWallRun(float deltaTime, int32 Iterations)
 		// End wall run if no wall hit or pulling away from wall
 		if (!WallHit.IsValidBlockingHit() || bWantsToPullAway)
 		{
-			SetMovementMode(EMovementMode::MOVE_Falling);
+			SetMovementMode(MOVE_Falling);
 			StartNewPhysics(remainingTime, Iterations);
 			return;
 		}
